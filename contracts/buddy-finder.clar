@@ -469,7 +469,7 @@
         status: "joined",
         joined-at: current-height,
         completion-rating: u0,
-        notes: ""
+        notes: u""
       }
     )
 
@@ -502,7 +502,7 @@
         status: "joined",
         joined-at: current-height,
         completion-rating: u0,
-        notes: ""
+        notes: u""
       }
     )
 
@@ -565,25 +565,29 @@
     (existing-progress (get-user-progress user current-week))
   )
     (match existing-progress
-      progress (map-set user-progress
-                 { user: user, week: current-week }
-                 (merge progress {
-                   workouts-completed: (+ (get workouts-completed progress) u1),
-                   total-duration: (+ (get total-duration progress) duration),
-                   activities: (unwrap! (as-max-len?
-                                         (append (get activities progress) activity) u10)
-                                       (get activities progress))
-                 }))
-      (map-set user-progress
-        { user: user, week: current-week }
-        {
-          workouts-completed: u1,
-          total-duration: duration,
-          activities: (list activity),
-          goals-met: u0,
-          goals-total: u1,
-          week-start: stacks-block-height
-        })
+      progress (begin
+                 (map-set user-progress
+                   { user: user, week: current-week }
+                   (merge progress {
+                     workouts-completed: (+ (get workouts-completed progress) u1),
+                     total-duration: (+ (get total-duration progress) duration),
+                     activities: (default-to (get activities progress)
+                                           (as-max-len?
+                                             (append (get activities progress) activity) u10))
+                   }))
+                 true)
+      (begin
+        (map-set user-progress
+          { user: user, week: current-week }
+          {
+            workouts-completed: u1,
+            total-duration: duration,
+            activities: (list activity),
+            goals-met: u0,
+            goals-total: u1,
+            week-start: stacks-block-height
+          })
+        true)
     )
   )
 )
@@ -608,8 +612,6 @@
     )
   )
 )
-
-
 
 ;; Admin functions (for contract owner only)
 
